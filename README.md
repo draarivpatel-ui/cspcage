@@ -10,9 +10,13 @@ The package has no runtime dependencies. It ships native ESM, generated CommonJS
 
 ## Install
 
+`cspcage` is not on npm yet, so install it from GitHub:
+
 ```sh
-npm install cspcage
+npm install --allow-git=root github:draarivpatel-ui/cspcage
 ```
+
+npm 12 and newer need `--allow-git=root` to install a package from GitHub.
 
 Node.js 18 or newer is required.
 
@@ -180,12 +184,12 @@ Both functions also accept policies as separate arguments, optionally followed b
 ## CLI
 
 ```sh
-cspcage parse "default-src 'self'"
-cspcage audit "script-src 'unsafe-inline'" --json
-cspcage build - <<'JSON'
+npx --no cspcage parse "default-src 'self'"
+npx --no cspcage audit "script-src 'unsafe-inline'" --json
+npx --no cspcage build - <<'JSON'
 {"defaultSrc":["'self'"],"objectSrc":["'none'"]}
 JSON
-cspcage nonce 16
+npx --no cspcage nonce 16
 printf 'console.log(1)' | cspcage hash sha256 -
 ```
 
