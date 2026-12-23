@@ -184,12 +184,12 @@ Both functions also accept policies as separate arguments, optionally followed b
 ## CLI
 
 ```sh
-cspcage parse "default-src 'self'"
-cspcage audit "script-src 'unsafe-inline'" --json
-cspcage build - <<'JSON'
+npx --no cspcage parse "default-src 'self'"
+npx --no cspcage audit "script-src 'unsafe-inline'" --json
+npx --no cspcage build - <<'JSON'
 {"defaultSrc":["'self'"],"objectSrc":["'none'"]}
 JSON
-cspcage nonce 16
+npx --no cspcage nonce 16
 printf 'console.log(1)' | cspcage hash sha256 -
 ```
 
