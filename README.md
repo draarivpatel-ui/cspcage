@@ -10,9 +10,13 @@ The package has no runtime dependencies. It ships native ESM, generated CommonJS
 
 ## Install
 
+`cspcage` is not on npm yet, so install it from GitHub:
+
 ```sh
-npm install cspcage
+npm install --allow-git=root github:draarivpatel-ui/cspcage
 ```
+
+npm 12 and newer need `--allow-git=root` to install a package from GitHub.
 
 Node.js 18 or newer is required.
 
