@@ -1692,6 +1692,10 @@ function strictArray(value, fallback, name) {
 }
 
 function createStrictCsp(options = {}) {
+  return createStrictCspWithNonce(options).header;
+}
+
+function createStrictCspWithNonce(options = {}) {
   if (!isPlainObject(options)) {
     throw new CspCageError(CSPCAGE_ERROR_CODES.INVALID_OPTIONS, 'strict CSP options must be a plain object');
   }
@@ -1721,12 +1725,14 @@ function createStrictCsp(options = {}) {
   if (options.requireTrustedTypesFor === true) directives.requireTrustedTypesFor = "'script'";
   if (typeof options.reportTo === 'string' && options.reportTo.length > 0) directives.reportTo = options.reportTo;
   if (typeof options.reportUri === 'string' && options.reportUri.length > 0) directives.reportUri = options.reportUri;
-  return buildCsp(directives, { requireCleanAudit: options.reportUri === undefined });
+  const header = buildCsp(directives, { requireCleanAudit: options.reportUri === undefined });
+  return Object.freeze({ header, nonce });
 }
 const __exports = Object.create(null);
 __exports["normalizeDirectiveInput"] = normalizeDirectiveInput;
 __exports["buildCsp"] = buildCsp;
 __exports["createStrictCsp"] = createStrictCsp;
+__exports["createStrictCspWithNonce"] = createStrictCspWithNonce;
 return __exports;
 })();
 
@@ -1939,7 +1945,7 @@ const { CODE, CSP_DIRECTIVES, CSP_KEYWORDS, CSP_PARSE_BOUNDS, CSP_PARSE_HARD_LIM
 const { CspCageError, isCspCageError } = __cspcageModule1;
 const { parseCsp } = __cspcageModule3;
 const { auditCsp, isSafeCsp } = __cspcageModule4;
-const { buildCsp, createStrictCsp } = __cspcageModule6;
+const { buildCsp, createStrictCsp, createStrictCspWithNonce } = __cspcageModule6;
 const { computeHash, generateNonce } = __cspcageModule5;
 const { diffCsp, intersectCsp, mergeCsp } = __cspcageModule7;
 const CspCage = Object.freeze({
@@ -1963,6 +1969,7 @@ const CspCage = Object.freeze({
   isSafeCsp,
   buildCsp,
   createStrictCsp,
+  createStrictCspWithNonce,
   computeHash,
   generateNonce,
   diffCsp,
@@ -1990,6 +1997,7 @@ __exports["auditCsp"] = auditCsp;
 __exports["isSafeCsp"] = isSafeCsp;
 __exports["buildCsp"] = buildCsp;
 __exports["createStrictCsp"] = createStrictCsp;
+__exports["createStrictCspWithNonce"] = createStrictCspWithNonce;
 __exports["computeHash"] = computeHash;
 __exports["generateNonce"] = generateNonce;
 __exports["diffCsp"] = diffCsp;
@@ -2020,6 +2028,7 @@ module.exports = {
   isSafeCsp: __cspcageModule8["isSafeCsp"],
   buildCsp: __cspcageModule8["buildCsp"],
   createStrictCsp: __cspcageModule8["createStrictCsp"],
+  createStrictCspWithNonce: __cspcageModule8["createStrictCspWithNonce"],
   computeHash: __cspcageModule8["computeHash"],
   generateNonce: __cspcageModule8["generateNonce"],
   diffCsp: __cspcageModule8["diffCsp"],

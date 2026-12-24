@@ -12,7 +12,7 @@ if (/\bany\b/u.test(declaration)) {
   console.error('types/index.d.ts must not use the any type');
   process.exit(1);
 }
-for (const required of ['parseCsp', 'auditCsp', 'buildCsp', 'generateNonce', 'computeHash', 'mergeCsp', 'intersectCsp', 'diffCsp', 'createStrictCsp', 'isSafeCsp']) {
+for (const required of ['parseCsp', 'auditCsp', 'buildCsp', 'generateNonce', 'computeHash', 'mergeCsp', 'intersectCsp', 'diffCsp', 'createStrictCsp', 'createStrictCspWithNonce', 'isSafeCsp']) {
   if (!declaration.includes('function ' + required + '(')) {
     console.error('types/index.d.ts does not declare ' + required);
     process.exit(1);

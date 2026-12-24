@@ -167,6 +167,10 @@ function strictArray(value, fallback, name) {
 }
 
 export function createStrictCsp(options = {}) {
+  return createStrictCspWithNonce(options).header;
+}
+
+export function createStrictCspWithNonce(options = {}) {
   if (!isPlainObject(options)) {
     throw new CspCageError(CSPCAGE_ERROR_CODES.INVALID_OPTIONS, 'strict CSP options must be a plain object');
   }
@@ -196,5 +200,6 @@ export function createStrictCsp(options = {}) {
   if (options.requireTrustedTypesFor === true) directives.requireTrustedTypesFor = "'script'";
   if (typeof options.reportTo === 'string' && options.reportTo.length > 0) directives.reportTo = options.reportTo;
   if (typeof options.reportUri === 'string' && options.reportUri.length > 0) directives.reportUri = options.reportUri;
-  return buildCsp(directives, { requireCleanAudit: options.reportUri === undefined });
+  const header = buildCsp(directives, { requireCleanAudit: options.reportUri === undefined });
+  return Object.freeze({ header, nonce });
 }

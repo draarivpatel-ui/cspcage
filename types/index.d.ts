@@ -250,7 +250,14 @@ export interface CreateStrictCspOptions {
   readonly requireTrustedTypesFor?: boolean;
 }
 
+export interface StrictCspWithNonce {
+  readonly header: string;
+  /** The bare nonce value, without the `nonce-` prefix and quotes, for a `nonce` attribute. */
+  readonly nonce: string;
+}
+
 export function createStrictCsp(options?: CreateStrictCspOptions): string;
+export function createStrictCspWithNonce(options?: CreateStrictCspOptions): StrictCspWithNonce;
 export function generateNonce(bytes?: number): string;
 export function computeHash(content: string | Uint8Array | ArrayBuffer, algorithm?: CspHashAlgorithm): string;
 
@@ -319,6 +326,7 @@ declare const cspcage: {
   readonly isSafeCsp: typeof isSafeCsp;
   readonly buildCsp: typeof buildCsp;
   readonly createStrictCsp: typeof createStrictCsp;
+  readonly createStrictCspWithNonce: typeof createStrictCspWithNonce;
   readonly generateNonce: typeof generateNonce;
   readonly computeHash: typeof computeHash;
   readonly mergeCsp: typeof mergeCsp;

@@ -16,7 +16,7 @@ import {
 import { CspCageError, isCspCageError } from './errors.mjs';
 import { parseCsp } from './parser.mjs';
 import { auditCsp, isSafeCsp } from './auditor.mjs';
-import { buildCsp, createStrictCsp } from './builder.mjs';
+import { buildCsp, createStrictCsp, createStrictCspWithNonce } from './builder.mjs';
 import { computeHash, generateNonce } from './crypto.mjs';
 import { diffCsp, intersectCsp, mergeCsp } from './merge.mjs';
 
@@ -41,6 +41,7 @@ export {
   isSafeCsp,
   buildCsp,
   createStrictCsp,
+  createStrictCspWithNonce,
   computeHash,
   generateNonce,
   diffCsp,
@@ -69,6 +70,7 @@ const CspCage = Object.freeze({
   isSafeCsp,
   buildCsp,
   createStrictCsp,
+  createStrictCspWithNonce,
   computeHash,
   generateNonce,
   diffCsp,
