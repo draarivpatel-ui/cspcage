@@ -6,6 +6,7 @@ import cspcage, {
   buildCsp,
   computeHash,
   createStrictCsp,
+  createStrictCspWithNonce,
   diffCsp,
   generateNonce,
   intersectCsp,
@@ -16,7 +17,8 @@ import cspcage, {
   type CspMergeInput,
   type CspMergeOptions,
   type CspParseOptions,
-  type ParsedCsp
+  type ParsedCsp,
+  type StrictCspWithNonce
 } from '../types/index.js';
 
 const version: string = CSPCAGE_VERSION;
@@ -33,6 +35,10 @@ const parsed: ParsedCsp = parseCsp("default-src 'self'", options);
 const audit = auditCsp(parsed, { strict: true });
 const header: string = buildCsp(input, { requireCleanAudit: false });
 const strictHeader: string = createStrictCsp({ nonce: generateNonce(16), reportTo: 'csp-endpoint' });
+const strictPair: StrictCspWithNonce = createStrictCspWithNonce({ reportTo: 'csp-endpoint' });
+const pairStrings: readonly [string, string] = [strictPair.header, cspcage.createStrictCspWithNonce().nonce];
+// @ts-expect-error the result is read-only
+strictPair.nonce = 'x';
 const nonce: string = generateNonce();
 const digest: string = computeHash('console.log(1)', 'sha256');
 const mergeInputs: readonly CspMergeInput[] = [header, strictHeader];
@@ -68,6 +74,7 @@ const failure = new CspCageError(CODE.INVALID_INPUT, 'invalid input');
 void version;
 void audit;
 void nonce;
+void pairStrings;
 void digest;
 void intersected;
 void arrayMerged;

@@ -144,6 +144,41 @@ const header = createStrictCsp({
 
 The preset uses a strict-dynamic script policy, a fresh 128-bit or stronger nonce, explicit object and base-uri lockdown, clickjacking protection, self-limited subresource directives, form-action protection, and upgrade-insecure-requests. Optional reporting endpoints and tightly scoped source overrides are supported.
 
+### Using the nonce in a response
+
+Every `<script>` element needs the nonce from the header of the same response. `createStrictCspWithNonce(options)` takes the same options as `createStrictCsp`, generates a nonce if you do not pass one, and returns both values. Call it once for each response, inside the request handler. A nonce that is created at startup or stored in a cached page can be predicted.
+
+With plain Node:
+
+```js
+import http from 'node:http';
+import { createStrictCspWithNonce } from 'cspcage';
+
+http.createServer((request, response) => {
+  const { header, nonce } = createStrictCspWithNonce();
+  response.setHeader('Content-Security-Policy', header);
+  response.setHeader('Content-Type', 'text/html; charset=utf-8');
+  response.end(`<!doctype html><script nonce="${nonce}">console.log('ready')</script>`);
+}).listen(3000);
+```
+
+With Express, a middleware can pass the nonce to the templates through `res.locals`:
+
+```js
+app.use((req, res, next) => {
+  const { header, nonce } = createStrictCspWithNonce();
+  res.setHeader('Content-Security-Policy', header);
+  res.locals.nonce = nonce;
+  next();
+});
+
+app.get('/', (req, res) => {
+  res.send(`<!doctype html><script nonce="${res.locals.nonce}">console.log('ready')</script>`);
+});
+```
+
+`nonce` is the bare value for the attribute, without the `nonce-` prefix, also when you passed it with the prefix.
+
 ## Nonce and hash generation
 
 ```js
@@ -202,6 +237,7 @@ Subcommands are `parse`, `audit`, `build`, `nonce`, and `hash`. Use `-` to read 
 - `isSafeCsp(input, options)` returns the report's boolean safe decision.
 - `buildCsp(directives, options)` serializes a validated directive object.
 - `createStrictCsp(options)` creates a strict-dynamic nonce-based policy.
+- `createStrictCspWithNonce(options)` creates the same policy and returns `{ header, nonce }`.
 - `generateNonce(bytes)` creates a CSPRNG nonce.
 - `computeHash(content, algorithm)` creates a CSP hash body.
 - `mergeCsp(inputs, options)` safely unions policies.

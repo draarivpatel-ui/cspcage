@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import {
   CODE,
   CSP_DIRECTIVES,
@@ -8,6 +9,7 @@ import {
   buildCsp,
   computeHash,
   createStrictCsp,
+  createStrictCspWithNonce,
   diffCsp,
   generateNonce,
   intersectCsp,
@@ -296,6 +298,44 @@ test('strict policy nonce is fresh across calls', () => {
   assert.notEqual(one, two);
 });
 
+test('strict preset with nonce: markup and header nonces match over HTTP', async () => {
+  const server = http.createServer((request, response) => {
+    const { header, nonce } = createStrictCspWithNonce();
+    response.setHeader('Content-Security-Policy', header);
+    response.end(`<script nonce="${nonce}">1</script>`);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const seen = new Set();
+    for (let request = 0; request < 3; request += 1) {
+      const response = await fetch(`http://127.0.0.1:${server.address().port}/`);
+      const inMarkup = /<script nonce="([^"]+)">/u.exec(await response.text())[1];
+      const policy = parseCsp(response.headers.get('content-security-policy')).policies[0];
+      const inHeader = policy.directiveMap['script-src'].tokens.filter((token) => token.startsWith("'nonce-"));
+      assert.deepEqual(inHeader, [`'nonce-${inMarkup}'`]);
+      assert.equal(Buffer.from(inMarkup, 'base64').length, 16);
+      seen.add(inMarkup);
+    }
+    assert.equal(seen.size, 3);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test('strict preset with nonce takes the options of createStrictCsp', () => {
+  const options = { nonce: 'MTIzNDU2Nzg5MDEyMzQ1Ng==', reportTo: 'csp-endpoint', imgSrc: ["'self'"] };
+  const result = createStrictCspWithNonce(options);
+  assert.equal(result.header, createStrictCsp(options));
+  assert.equal(Object.isFrozen(result), true);
+  expectError(() => createStrictCspWithNonce({ unknown: true }), CODE.INVALID_OPTIONS);
+  expectError(() => createStrictCspWithNonce(null), CODE.INVALID_OPTIONS);
+  expectError(() => createStrictCspWithNonce({ nonce: 'a" onload="x' }), CODE.INVALID_NONCE_INPUT);
+});
+
+test('strict preset still returns a string', () => {
+  assert.equal(typeof createStrictCsp(), 'string');
+});
+
 for (const nonceForm of [
   'MTIzNDU2Nzg5MDEyMzQ1Ng==',
   'nonce-MTIzNDU2Nzg5MDEyMzQ1Ng==',
@@ -304,6 +344,7 @@ for (const nonceForm of [
   test('strict preset accepts nonce form: ' + nonceForm, () => {
     const header = createStrictCsp({ nonce: nonceForm });
     assert.equal(header.includes('MTIzNDU2Nzg5MDEyMzQ1Ng=='), true);
+    assert.equal(createStrictCspWithNonce({ nonce: nonceForm }).nonce, 'MTIzNDU2Nzg5MDEyMzQ1Ng==');
   });
 }
 

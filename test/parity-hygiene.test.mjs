@@ -31,6 +31,7 @@ const exportNames = [
   'isSafeCsp',
   'buildCsp',
   'createStrictCsp',
+  'createStrictCspWithNonce',
   'computeHash',
   'generateNonce',
   'diffCsp',
@@ -113,6 +114,7 @@ test('CJS and ESM nonce contract parity', () => {
 test('CJS and ESM strict preset parity with fixed nonce', () => {
   const nonce = 'MTIzNDU2Nzg5MDEyMzQ1Ng==';
   assert.equal(cjs.createStrictCsp({ nonce }), esm.createStrictCsp({ nonce }));
+  assert.deepEqual(cjs.createStrictCspWithNonce({ nonce }), esm.createStrictCspWithNonce({ nonce }));
 });
 
 test('CJS and ESM merge parity', () => {
@@ -286,7 +288,7 @@ test('TypeScript declaration has no any type', () => {
   assert.equal(/\bany\b/u.test(text), false);
 });
 
-for (const name of ['parseCsp', 'auditCsp', 'buildCsp', 'generateNonce', 'computeHash', 'mergeCsp', 'intersectCsp', 'diffCsp', 'createStrictCsp', 'isSafeCsp']) {
+for (const name of ['parseCsp', 'auditCsp', 'buildCsp', 'generateNonce', 'computeHash', 'mergeCsp', 'intersectCsp', 'diffCsp', 'createStrictCsp', 'createStrictCspWithNonce', 'isSafeCsp']) {
   test('TypeScript declaration declares ' + name, () => {
     const text = fs.readFileSync(path.join(root, 'types', 'index.d.ts'), 'utf8');
     assert.equal(text.includes('function ' + name + '('), true);

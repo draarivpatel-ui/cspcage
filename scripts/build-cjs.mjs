@@ -37,6 +37,7 @@ const PUBLIC_EXPORTS = [
   'isSafeCsp',
   'buildCsp',
   'createStrictCsp',
+  'createStrictCspWithNonce',
   'computeHash',
   'generateNonce',
   'diffCsp',

@@ -6,6 +6,10 @@ The format follows Keep a Changelog concepts, and this project uses semantic ver
 
 ## [Unreleased]
 
+### Added
+
+- `createStrictCspWithNonce(options)` returns the strict policy header together with its nonce, so a nonce that was generated internally can be used in the response markup. `createStrictCsp` still returns only the header string.
+
 ### Fixed
 
 - TypeScript declarations now accept a trailing `CspMergeOptions` object in the variadic `mergeCsp` and `intersectCsp` calling forms, matching runtime behavior.
