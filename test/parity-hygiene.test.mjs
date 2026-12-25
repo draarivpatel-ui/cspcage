@@ -231,8 +231,12 @@ test('package has zero runtime dependencies and only the pinned fuzz development
 
 test('package exports dual ESM and CJS entry points', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.equal(pkg.exports['.'].import, './src/index.mjs');
-  assert.equal(pkg.exports['.'].require, './dist/cjs/index.cjs');
+  assert.equal(pkg.exports['.'].import.default, './src/index.mjs');
+  assert.equal(pkg.exports['.'].require.default, './dist/cjs/index.cjs');
+  assert.equal(pkg.exports['.'].import.types, './types/index.d.ts');
+  assert.equal(pkg.exports['.'].require.types, './types/index.d.cts');
+  assert.equal(fs.readFileSync(path.join(root, 'types/index.d.cts'), 'utf8'),
+    fs.readFileSync(path.join(root, 'types/index.d.ts'), 'utf8'));
   assert.equal(pkg.exports['.'].types, './types/index.d.ts');
   assert.equal(pkg.main, './dist/cjs/index.cjs');
   assert.equal(pkg.module, './src/index.mjs');
