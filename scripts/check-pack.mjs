@@ -84,6 +84,7 @@ const required = [
   'src/index.mjs',
   'dist/cjs/index.cjs',
   'types/index.d.ts',
+  'types/index.d.cts',
   'examples/audit-policy.mjs',
   'examples/build-strict-policy.mjs',
   'examples/merge-and-diff.mjs'

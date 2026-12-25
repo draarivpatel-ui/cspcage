@@ -19,7 +19,7 @@ import cspcage, {
   type CspParseOptions,
   type ParsedCsp,
   type StrictCspWithNonce
-} from '../types/index.js';
+} from 'cspcage';
 
 const version: string = CSPCAGE_VERSION;
 const options: CspParseOptions = { maxBytes: 2048, maxPolicies: 2, strict: true };
