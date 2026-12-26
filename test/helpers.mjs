@@ -4,7 +4,7 @@ export function codes(report) {
   return report.findings.map((finding) => finding.code);
 }
 
-export function hasCode(report, code) {
+function hasCode(report, code) {
   return codes(report).includes(code);
 }
 
@@ -24,8 +24,4 @@ export function assertFrozenDeep(value) {
     return;
   }
   for (const key of Object.keys(value)) assertFrozenDeep(value[key]);
-}
-
-export function validHashSource(computeHash, content, algorithm) {
-  return "'" + computeHash(content, algorithm) + "'";
 }
